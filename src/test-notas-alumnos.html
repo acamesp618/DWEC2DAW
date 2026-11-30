@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba - Ejercicio 1: Notas de Vehículos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .panel { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px; background-color: #fafafa; }
+        h1, h2 { color: #333; }
+        input, select, button { padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #0056b3; color: white; cursor: pointer; border: none; }
+        button:hover { background-color: #004494; }
+        #consola { background: #222; color: #0f0; padding: 15px; border-radius: 5px; font-family: monospace; min-height: 100px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Notas asignaturas (Prueba)</h1>
+
+    <div class="panel">
+        <h2>1. Poner Nota</h2>
+        <input type="text" id="inCodAlumno" placeholder="Código de alumno" />
+        <select id="inTipo">
+            <option value="entornoCliente">Entorno Cliente</option>
+            <option value="entornoServidor">Entorno Servidor</option>
+            <option value="programacion">Programación</option>
+            <option value="invalido">Tipo Inválido (Prueba)</option>
+        </select>
+        <button onclick="uiAgregarNota()">Añadir nota</button>
+    </div>
+
+    <div class="panel">
+        <h2>2. Modificar Nota</h2>
+        <select id="selNotaAlumno">
+            <option value="">-- Selecciona Alumno y Módulo --</option>
+        </select>
+        <input type="number" id="inNota" placeholder="Suma o resta nota" />
+        <button onclick="uiModificarNota()">Modificar nota</button>
+    </div>
+
+    <div class="panel">
+        <h2>3. Consulta de estudiantes</h2>
+        <button onclick="uiVerResumen()">Ver Resumen por Módulo</button>
+        <br><br>
+        <input type="number" id="inFiltroNotas" placeholder="Nota máxima" value="10"/>
+        <button onclick="uiVerPorDebajoNota()">Ver notas por debajo</button>
+    </div>
+
+    <h2>Resultados</h2>
+    <div id="consola">Esperando acciones...</div>
+</div>
+
+<script>
+    // =============================================
+    // INICIO DEL CÓDIGO DE LAS CLASES DEL EJERCICIO
+    // =============================================
+
+    class NotaAlumno {
+        // Atributos privados
+        #dniAlumno;
+        #nota = 0;
+        #modulo ='entornoCliente';
+
+        //Constructor
+        constructor(dniAlumno, modulo= 'entornoCliente') {
+            this.#dniAlumno = dniAlumno;
+
+            //Array con los modulos Validos
+            const modulosValidos = ['entornoCliente', 'entornoServidor', 'programacion'];
+            if (modulosValidos.includes(modulo)) {
+                this.#modulo = modulo; // Si el modulo se encuentra dentro de los validos, se establece correctamente
+            } else {
+                this.#modulo = 'entornoCliente'; // Si no se encuentra dentro de los validos, se establece un modulo por defecto
+            }
+
+        }
+
+        // Getter para leer el dni del Alumno
+        get dniAlumno() {
+            return this.#dniAlumno;
+        }
+
+        // Getter para leer la nota
+        get nota(){
+            return this.#nota;
+        }
+
+        //Getter para leer el módulo
+        get modulo(){
+            return this.#modulo;
+        }
+
+        //Funcion para modificar notas teniendo en cuenta unos requisitos
+        modificarNota(valor){
+            // Usamos typeof para definir el tipo y !isNaN para que no sea nulo
+            if (typeof valor === 'number' && !isNaN(valor)) {
+                if (valor > 10) {
+                    this.#nota = 10;
+                } else if (valor < 0) {
+                    this.#nota = 0;
+                } else {
+                    this.#nota = valor;
+                }
+            }
+        }
+    }
+
+    class Notas {
+        // Atributo privado que almacena objetos NotaAlumno
+        #listaNotas = [];
+
+        // Funcion que añade una nota a la lista si no existe ya una para ese mismo DNI y módulo.
+        agregarNota(notaAlumno) {
+            const existe = this.#listaNotas.some( //Usamos funcion some() para ver si alguno del array cumple los requisitos
+                n => n.dniAlumno === notaAlumno.dniAlumno && n.modulo === notaAlumno.modulo
+            );
+
+            if (existe) {
+                return false;
+            }
+
+            // Si no existe, se añade la nota
+            this.#listaNotas.push(notaAlumno);
+            return true;
+        }
+
+        // Recorre las notas y devuelve un objeto con el conteo de Alumnos por módulo
+        obtenerResumenPorTipo() {
+            let resumen = {entornoCliente: 0, entornoServidor: 0, programacion: 0}; //Creamos el objeto definiendo cada modulo con 0
+            for (const v of this.#listaNotas) {
+                switch (v.modulo) {
+                case 'entornoCliente':
+                    resumen.entornoCliente++;
+                    break;
+                case 'entornoServidor':
+                    resumen.entornoServidor++;
+                    break;
+                case 'programacion':
+                    resumen.programacion++;
+                    break;
+                }
+            }
+            return resumen;
+        }
+
+        // filter() devuelve un nuevo array con las NotaAlumno cuya nota sea inferior al valor recibido por parámetro
+        obtenerNotasPorDebajo(notaReferencia){
+            return this.#listaNotas.filter(n => n.nota < notaReferencia);
+        }
+    }
+
+    // =============================================
+    // FIN DEL CÓDIGO DE LAS CLASES DEL EJERCICIO
+    // =============================================
+
+    // ==========================================
+    // LÓGICA DE LA INTERFAZ (UI) -> NO MODIFICAR
+    // ==========================================
+    const misNotas = new Notas();
+    const notasRegistradas = {}; // Para guardar las referencias de los objetos
+
+    function log(mensaje) {
+        document.getElementById('consola').innerText = mensaje + "\n\n" + document.getElementById('consola').innerText;
+    }
+
+    function uiAgregarNota() {
+        const dniAlumno = document.getElementById('inCodAlumno').value.trim();
+        const modulo = document.getElementById('inTipo').value;
+
+        if (!dniAlumno) return alert("Introduce un estudiante");
+
+        const nuevaNota = new NotaAlumno(dniAlumno, modulo);
+        const exito = misNotas.agregarNota(nuevaNota);
+
+        if (exito) {
+            notasRegistradas[dniAlumno+modulo] = nuevaNota;
+            actualizarSelectNotas();
+            log(`[Éxito] Nota para [${dniAlumno}] en el módulo '${nuevaNota.modulo}' añadida.`);
+        } else {
+            log(`[Error] Ya existe una nota para ese módulo para [${dniAlumno}].`);
+        }
+    }
+
+    function actualizarSelectNotas() {
+        const select = document.getElementById('selNotaAlumno');
+        select.innerHTML = '<option value="">-- Selecciona Alumno y Módulo --</option>';
+        for (const vNota in notasRegistradas) {
+            select.innerHTML += `<option value="${vNota}">${notasRegistradas[vNota].dniAlumno} (${notasRegistradas[vNota].modulo})</option>`;
+        }
+    }
+
+    function uiModificarNota() {
+        const notaAModificar = document.getElementById('selNotaAlumno').value;
+        const variacion = parseFloat(document.getElementById('inNota').value);
+
+        if (!notaAModificar) return alert("Selecciona una nota");
+        if (isNaN(variacion)) return alert("Introduce un número válido para sumar o restar");
+
+        const nota = notasRegistradas[notaAModificar];
+        nota.modificarNota(variacion);
+        log(`[Modificación] La Nota [${notaAModificar}] ha cambiado en ${variacion} puntos. Nota actual: ${nota.nota}.`);
+    }
+
+    function uiVerResumen() {
+        const resumen = misNotas.obtenerResumenPorTipo();
+        log(`[Resumen por módulo]\nEntorno Cliente: ${resumen.entornoCliente}\nEntorno Servidor: ${resumen.entornoServidor}\nProgramación: ${resumen.programacion}`);
+    }
+
+    function uiVerPorDebajoNota() {
+        const limite = parseFloat(document.getElementById('inFiltroNotas').value) || 0;
+        const lista = misNotas.obtenerNotasPorDebajo(limite);
+
+        if (lista.length === 0) {
+            log(`[Filtro] Ninguna nota por debajo de ${limite}.`);
+        } else {
+            let mensaje = `[Filtro] Notas por debajo de ${limite} :\n`;
+            lista.forEach(n => {
+                mensaje += ` - [${n.dniAlumno}] (${n.modulo}): ${n.nota} \n`;
+            });
+            log(mensaje);
+        }
+    }
+</script>
+
+</body>
+</html>

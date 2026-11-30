@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería de Álbumes - Versión 1</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<main class="contenedor">
+    <!-- Selector de álbumes -->
+    <header class="cabecera">
+        <label for="selectAlbum"><strong>Selecciona un Álbum:</strong></label>
+        <select id="selectAlbum">
+            <option value="">Cargando álbumes...</option>
+        </select>
+    </header>
+
+    <!-- Contenedor donde JS pintará las 3 fotos -->
+    <section id="galeria" class="galeria"></section>
+
+    <!-- Controles de paginación -->
+    <footer class="paginacion">
+        <button id="btnAnterior" disabled>Anterior</button>
+        <span id="infoPagina">Página 0 de 0</span>
+        <button id="btnSiguiente" disabled>Siguiente</button>
+    </footer>
+</main>
+
+<script>
+
+</script>
+</body>
+</html>

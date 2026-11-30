@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Recibe datos en JSON desde JSONPlaceholder con AJAX.</h2>
+<p id="demo"></p>
+<img id="imagen" src="">
+
+<script>
+    var id = prompt("Introduce un identificador del 1 al 5000:");
+
+    var xmlhttp = new XMLHttpRequest();
+    xmlhttp.onreadystatechange = function() {
+        if (this.readyState == 4 && this.status == 200) {
+            myObj = JSON.parse(this.responseText);
+            document.getElementById("demo").innerHTML = myObj.title;
+            document.getElementById("imagen").src = myObj.url;
+        }
+    };
+    xmlhttp.open("GET", "https://jsonplaceholder.typicode.com/photos/" + id, true);
+    xmlhttp.send();
+</script>
+
+</body>
+</html>
